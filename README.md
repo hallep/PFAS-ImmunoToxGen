@@ -1,4 +1,4 @@
-# PFAS Immunotoxicogenetics
+# PFAS Immunotoxicogenomics
 
 ## Description
 The goal of this project is to investigate the effects of three PFAS chemicals (PFOA, PFOS, PFHpS) on the transcriptome of PMA-differentiated THP-1 macrophages. For each chemical, three concentrations were applied (see below) for three different durations (24 h, 48 h, 72 h).
