@@ -1,7 +1,7 @@
 # PFAS Immunotoxicogenomics
 
 ## Description
-The goal of this project is to investigate the effects of three PFAS chemicals (PFOA, PFOS, PFHpS) on the transcriptome of PMA-differentiated THP-1 macrophages. For each chemical, three concentrations were applied (see below) for three different durations (24 h, 48 h, 72 h).
+The goal of this project is to investigate the effects of three PFAS chemicals (PFOA, PFOS, PFHpS) on the transcriptome of PMA-differentiated THP-1 macrophages. For each chemical, three concentrations (with controls) were applied (see below) for three different durations (24 hr, 48 hr, 72 hr).
 
 | Chemical | Full Name                     | CAS Number | Low (uM) | Medium (uM) | High (uM) |
 | :---:    | :---:                         | :---:      | :---:    | :---:       | :---:     | 
@@ -48,6 +48,7 @@ Rscript scripts/01-dge.R
 
 Initial differential gene expression analyses (`scripts/01-dge.R`):
 * DESeq2 results are stored in `analysis/deseq2_out`
+* Significant, differentially-expressed genes are stored in `analysis/degs`
 * Volcano plots showing p-value and fold-change distributions are in `analysis/visualize/volcano`
-* Gene Ontology gene set enrichment analyses are in `analysis/gsea_GO`
-* Dot plots from GSEAs are in `analysis/visualize/gsea`
+* Gene Ontology gene set enrichment analyses are in `analysis/gse_GO`
+* Dot plots from GSE analyses are in `analysis/visualize/gse`

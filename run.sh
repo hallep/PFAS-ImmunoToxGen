@@ -7,4 +7,4 @@ cd ${PROJECT_DIR}/scripts
 ./00-setup.sh
 
 # Run analyses
-Rscript dge.R
+Rscript scripts/01-transcriptomics.R
