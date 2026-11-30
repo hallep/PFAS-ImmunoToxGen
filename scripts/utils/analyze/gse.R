@@ -44,7 +44,7 @@ plot.gse = function(gse, dotplot.png, chemical = "", variable = "") {
 
     # file
     cat(sprintf("\n--- Drawing dotplot ---\n%s\n", dotplot.png))
-    png(dotplot.png, width = 10, height = 10, units = "in", res = 1024)
+    png(dotplot.png, width = w, height = h, units = "in", res = 1024)
 
     # draw dotplot
     dp = dotplot(
@@ -55,11 +55,11 @@ plot.gse = function(gse, dotplot.png, chemical = "", variable = "") {
         label_format = 40
     ) + facet_grid(
         ontology ~ sign, 
-        scales = "free_y", 
+        scales = "free_y",
         space = "free_y"
     ) + theme_bw() + theme(
-        plot.title = element_text(face = "bold", color = "black"),
-        plot.subtitle = element_text(face = "italic", color = "black"),
+        plot.title = element_text(size = 18, face = "bold", color = "black"),
+        plot.subtitle = element_text(size = 14, face = "italic", color = "black"),
         strip.background = element_rect(fill = "white", color = "white"),
         strip.text = element_text(color = "black", face = "bold")
     ) + labs(

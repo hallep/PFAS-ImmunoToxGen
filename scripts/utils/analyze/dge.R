@@ -14,21 +14,34 @@ run.dge = function(cts.all, meta.all, proj.dir, chemical, continuous,
         sprintf(" - Gene Ontology: %s\n", ont),
         sep = "\n")
 
+    doses = concentrations(chemical)
+
     # Dataset
     meta = meta.all[meta.all$chem == chemical, ]
-    cnts = cts.all[, rownames(meta)]
     if (continuous) {
-        meta$conc = scale(meta$conc)
-        meta$time = scale(meta$time)
 
+        # normalize
+        meta = meta |> mutate(
+            conc = conc / (doses["high"] - doses["medium"]),
+            time = time / 24
+        )
+
+        # design    
+        cnts = cts.all[, rownames(meta)]
         dds.raw = DESeqDataSetFromMatrix(
             countData = cnts, colData = meta, 
-            design = ~ conc + time + conc * time
+            design = ~ conc + time + conc:time
         )
+
     } else {
+
+        # convert to factors
         meta$conc = factor(meta$conc)
         meta$time = factor(meta$time)
+        meta$condition = factor(paste0("dose", meta$conc, "time", meta$time))
 
+        # design
+        cnts = cts.all[, rownames(meta)]
         dds.raw = DESeqDataSetFromMatrix(
             countData = cnts, colData = meta, 
             design = ~ conc + time
@@ -41,7 +54,7 @@ run.dge = function(cts.all, meta.all, proj.dir, chemical, continuous,
 
     # Analyze
     des = DESeq(dds)
-    cat(sprintf("Results: %s", paste(resultsNames(des), collapse = ", ")))
+    cat(sprintf("Results: %s\n", paste(resultsNames(des), collapse = ", ")))
 
     # Results
     comparisons = resultsNames(des)[resultsNames(des) != "Intercept"]

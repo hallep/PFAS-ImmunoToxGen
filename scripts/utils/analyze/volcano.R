@@ -17,11 +17,11 @@ draw.volcano = function(res, chemical, variable, out.dir, alpha = 0.05, fc.thres
     ngenes = format(nrow(res), big.mark = ",", scientific = FALSE, trim = TRUE)
     title = chem.name(chemical)
     subtitle = variable.desc(chemical, variable)
-
+    
     # file
     volcano.png = sprintf("%s/volcano_%s_%s.png", out.dir, chemical, variable)
     cat(sprintf("\n--- Drawing volcano ---\n%s\n", volcano.png))
-    png(volcano.png, width=10, height = 7, units = "in", res = 512)
+    png(volcano.png, width = 10, height = 7, units = "in", res = 512)
 
     # volcano plot
     ev = EnhancedVolcano(

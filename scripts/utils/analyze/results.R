@@ -6,28 +6,20 @@ library(DESeq2)
 
 library(AnnotationDbi)
 library(org.Hs.eg.db)
+library(EnsDb.Hsapiens.v86)
+library(EnsDb.Hsapiens.v75)
 
-# Get significant DGE results
-get.significant = function(res, alpha = 0.05, fc.thresh = 1.5, deg.tsv = NA) {
+library(dplyr)
 
-    cat(sprintf("\n--- Identifying significant DEGs ---\n%s\n", deg.tsv))
-
-    # filter + sort
-    degs = res[(res$padj < alpha) & (abs(res$log2FoldChange) > log2(fc.thresh)), ]
-    degs = degs[order(degs$log2FoldChange, decreasing = TRUE), ]
-
-    # save
-    if (!is.na(deg.tsv)) {
-
-        # directory
-        if (! dir.exists(dirname(deg.tsv))) {
-            dir.create(dirname(deg.tsv), recursive = TRUE)
-        }
-
-        write.table(degs, deg.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
-    }
-
-    return(degs)
+# Get ensembl ID to gene name mapping
+get.mapped = function(res, database, key, col = "SYMBOL", multiVals = "first") {
+    return(mapIds(
+        x = database,
+        keys = rownames(res),
+        column = col,
+        keytype = key,
+        multiVals = multiVals
+    ))
 }
 
 # Get DGE results + add gene names
@@ -44,18 +36,20 @@ get.results = function(des, chemical, variable, out.dir) {
     res$ensembl.id = rownames(res)
 
     # gene names
-    res$gene = mapIds(
-        org.Hs.eg.db,
-        keys = rownames(res),
-        column = "SYMBOL",
-        keytype = "ENSEMBL",
-        multiVals = function(x) {paste(x, collapse = ",")}
+    res$gene = coalesce(
+        get.mapped(res, org.Hs.eg.db, key = "ENSEMBL", 
+                   multiVals = function(x) {paste(x, collapse = ",")}),
+        get.mapped(res, EnsDb.Hsapiens.v86, key = "GENEID"),
+        get.mapped(res, EnsDb.Hsapiens.v75, key = "GENEID")
     )
+
     res = res[, c(7, 8, 1:6)]
 
     # save
+    res.rds = sprintf("%s/deseq2_results_%s_%s.rds", out.dir, chemical, variable)
     res.tsv = sprintf("%s/deseq2_results_%s_%s.tsv", out.dir, chemical, variable)
-    cat(sprintf("\n--- Extracting DESeq2 results ---\n%s\n", res.tsv))
+    cat(sprintf("\n--- Extracting DESeq2 results ---\n%s\n%s\n", res.rds, res.tsv))
+    saveRDS(res, file = res.rds)
     write.table(res, res.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
 
     return(res)

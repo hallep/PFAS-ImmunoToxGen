@@ -16,6 +16,7 @@ proj.dir = dirname(script.dir)
 source(paste(script.dir, "utils", "format.R", sep = "/"))
 source(paste(script.dir, "utils", "analyze", "dge.R", sep = "/"))
 source(paste(script.dir, "utils", "analyze", "results.R", sep = "/"))
+source(paste(script.dir, "utils", "analyze", "significant.R", sep = "/"))
 source(paste(script.dir, "utils", "analyze", "gse.R", sep = "/"))
 source(paste(script.dir, "utils", "analyze", "volcano.R", sep = "/"))
 
@@ -52,14 +53,7 @@ cts.all = read.table(cnts.file, header = TRUE, row.names = 1)
 
 # ===== Analyze ===== #
 
-# PFOA
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFOA", continuous = TRUE)
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFOA", continuous = FALSE)
-
-# PFOS
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFOS", continuous = TRUE)
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFOS", continuous = FALSE)
-
-# PFHpS
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFHpS", continuous = TRUE)
-run.dge(cts.all, meta.all, proj.dir, chemical = "PFHpS", continuous = FALSE)
+for (chem in CHEMICALS) {
+    run.dge(cts.all, meta.all, proj.dir, chemical = chem, continuous = TRUE)
+    run.dge(cts.all, meta.all, proj.dir, chemical = chem, continuous = FALSE)
+}
