@@ -43,12 +43,21 @@ Otherwise:
 ```
 conda activate immunotoxgen
 
-Rscript scripts/01-transcriptomics.R
+Rscript scripts/01-differential-expression.R
+Rscript scripts/02-gene-ontology.R
+Rscript scripts/03-KEGG-pathway.R
+```
 
-Rscript scripts/02-count.degs.R
-Rscript scripts/03-top-degs.R > analysis/degs/summary.txt
+5. Plot analysis results
+```
+Rscript scripts/04-visualize.R
+```
 
-Rscript scripts/04-venn-diagram.R
+6. Process results
+```
+Rscript scripts/05-count.degs.R
+Rscript scripts/06-top-degs.R
+Rscript scripts/07-intersection.R
 ```
 
 ## Contents
@@ -66,3 +75,8 @@ Rscript scripts/04-venn-diagram.R
 *Pathway Over-Representation Analysis*
 * KEGG pathway over-repesentation analysis results are in `analysis/KEGG_ora_out`
 * Bar charts from KEGG analyses are in `analysis/visualize/kegg_barchart`
+
+*Other*
+* DGE counts and the top DGEs are in `analysis/summarize`
+* DGE Venn diagrams and upset plots are in `analysis/visualize/intersect_degs`
+
