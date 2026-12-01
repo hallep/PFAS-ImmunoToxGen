@@ -5,8 +5,8 @@
 ##################################################
 
 PROJECT_DIR=$(dirname ${BASH_SOURCE[0]})
-mkdir -p ${PROJECT_DIR}/dataset
-cd ${PROJECT_DIR}/dataset
+mkdir -p "${PROJECT_DIR}/dataset"
+cd "${PROJECT_DIR}/dataset"
 
 # count data
 if [[ ! -f "GSE313992_count_matrix.txt.gz" ]]; then

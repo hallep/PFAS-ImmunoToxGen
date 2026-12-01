@@ -1,5 +1,7 @@
 dataset/
 
-tmp.R
-test.R
-test.png
+tmp.*
+test.*
+
+presentation/
+presentation-figures.R

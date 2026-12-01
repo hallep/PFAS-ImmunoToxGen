@@ -42,13 +42,27 @@ Otherwise:
 4. Run differential gene expression analyses
 ```
 conda activate immunotoxgen
-Rscript scripts/01-dge.R
+
+Rscript scripts/01-transcriptomics.R
+
+Rscript scripts/02-count.degs.R
+Rscript scripts/03-top-degs.R > analysis/degs/summary.txt
+
+Rscript scripts/04-venn-diagram.R
 ```
+
 ## Contents
 
-Initial differential gene expression analyses (`scripts/01-dge.R`):
+*Differential Gene Expression Analysis*
 * DESeq2 results are stored in `analysis/deseq2_out`
 * Significant, differentially-expressed genes are stored in `analysis/degs`
-* Volcano plots showing p-value and fold-change distributions are in `analysis/visualize/volcano`
-* Gene Ontology gene set enrichment analyses are in `analysis/gse_GO`
-* Dot plots from GSE analyses are in `analysis/visualize/gse`
+* Volcano plots showing p-value and fold-change distributions are in `analysis/visualize/dge_volcano`
+* Overlap Venn diagrams are in `analysis/visualize/intersect`
+
+*Gene Set Enrichment Analysis*
+* Gene Ontology gene set enrichment analysis results are in `analysis/gse_GO_out`
+* Dot plots from GSE analyses are in `analysis/visualize/gse_dotplot`
+
+*Pathway Over-Representation Analysis*
+* KEGG pathway over-repesentation analysis results are in `analysis/KEGG_ora_out`
+* Bar charts from KEGG analyses are in `analysis/visualize/kegg_barchart`
