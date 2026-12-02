@@ -1,0 +1,8 @@
+nSets	direction	low	medium	high	conc	time	conc.time
+1	single	2410	3111	4265	845	1210	667
+2	up	77	687	1230	29	208	3
+3	up	33	43	51	0	270	0
+2	down	135	911	1578	34	292	9
+3	down	17	68	123	0	254	0
+2	opposite	7	32	63	0	0	0
+3	opposite	0	13	27	0	0	0

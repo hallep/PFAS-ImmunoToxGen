@@ -6,16 +6,16 @@ library(ggplot2)
 library(EnhancedVolcano)
 
 # Draw volcano plot for DGE analysis results
-draw.volcano = function(res, chemical, variable, out.dir, alpha = 0.05, fc.thresh = 1.5) {
+draw.volcano = function(res, chemical, variable, alpha = ALPHA, fc.thresh = FC.THRESH) {
 
     if (nrow(res) == 0) {
         return()
     }
 
     # output
-    volcano.png = sprintf("%s/volcano_%s_%s.png", out.dir, chemical, variable)
-    if (! dir.exists(out.dir)) {
-        dir.create(out.dir, recursive = TRUE)
+    volcano.png = sprintf("%s/volcano_%s_%s.png", VOLCANO.DIR, chemical, variable)
+    if (! dir.exists(VOLCANO.DIR)) {
+        dir.create(VOLCANO.DIR, recursive = TRUE)
     }
 
     # labels
@@ -24,7 +24,7 @@ draw.volcano = function(res, chemical, variable, out.dir, alpha = 0.05, fc.thres
 
     # draw volcano plot
     cat("\n--- Drawing volcano ---\n")
-    png(volcano.png, width = 10, height = 7, units = "in", res = 1024)
+    png(volcano.png, width = 8, height = 5, units = "in", res = 1024)
 
     ev = EnhancedVolcano(
         res, lab = rownames(res), 

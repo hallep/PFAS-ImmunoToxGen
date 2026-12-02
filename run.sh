@@ -16,3 +16,4 @@ Rscript scripts/04-visualize.R
 Rscript scripts/05-count.degs.R
 Rscript scripts/06-top-degs.R
 Rscript scripts/07-intersection.R
+Rscript scripts/08-consistent.R

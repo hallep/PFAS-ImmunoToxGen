@@ -1,0 +1,42 @@
+sets	nSets	direction	nDEGs
+PFOA up-regulated	1	single	1220
+PFOS up-regulated	1	single	22
+PFHpS up-regulated	1	single	911
+PFOA down-regulated	1	single	1167
+PFOS down-regulated	1	single	34
+PFHpS down-regulated	1	single	911
+PFOA up-regulated,PFOS up-regulated	2	up	7
+PFOA up-regulated,PFHpS up-regulated	2	up	1201
+PFOA up-regulated,PFOA down-regulated	2	opposite	0
+PFOA up-regulated,PFOS down-regulated	2	opposite	5
+PFOA up-regulated,PFHpS down-regulated	2	opposite	22
+PFOS up-regulated,PFHpS up-regulated	2	up	22
+PFOS up-regulated,PFOA down-regulated	2	opposite	3
+PFOS up-regulated,PFOS down-regulated	2	opposite	0
+PFOS up-regulated,PFHpS down-regulated	2	opposite	8
+PFHpS up-regulated,PFOA down-regulated	2	opposite	21
+PFHpS up-regulated,PFOS down-regulated	2	opposite	4
+PFHpS up-regulated,PFHpS down-regulated	2	opposite	0
+PFOA down-regulated,PFOS down-regulated	2	down	10
+PFOA down-regulated,PFHpS down-regulated	2	down	1533
+PFOS down-regulated,PFHpS down-regulated	2	down	35
+PFOA up-regulated,PFOS up-regulated,PFHpS up-regulated	3	up	51
+PFOA up-regulated,PFOS up-regulated,PFOA down-regulated	3	opposite	0
+PFOA up-regulated,PFOS up-regulated,PFOS down-regulated	3	opposite	0
+PFOA up-regulated,PFOS up-regulated,PFHpS down-regulated	3	opposite	1
+PFOA up-regulated,PFHpS up-regulated,PFOA down-regulated	3	opposite	0
+PFOA up-regulated,PFHpS up-regulated,PFOS down-regulated	3	opposite	7
+PFOA up-regulated,PFHpS up-regulated,PFHpS down-regulated	3	opposite	0
+PFOA up-regulated,PFOA down-regulated,PFOS down-regulated	3	opposite	0
+PFOA up-regulated,PFOA down-regulated,PFHpS down-regulated	3	opposite	0
+PFOA up-regulated,PFOS down-regulated,PFHpS down-regulated	3	opposite	3
+PFOS up-regulated,PFHpS up-regulated,PFOA down-regulated	3	opposite	1
+PFOS up-regulated,PFHpS up-regulated,PFOS down-regulated	3	opposite	0
+PFOS up-regulated,PFHpS up-regulated,PFHpS down-regulated	3	opposite	0
+PFOS up-regulated,PFOA down-regulated,PFOS down-regulated	3	opposite	0
+PFOS up-regulated,PFOA down-regulated,PFHpS down-regulated	3	opposite	15
+PFOS up-regulated,PFOS down-regulated,PFHpS down-regulated	3	opposite	0
+PFHpS up-regulated,PFOA down-regulated,PFOS down-regulated	3	opposite	0
+PFHpS up-regulated,PFOA down-regulated,PFHpS down-regulated	3	opposite	0
+PFHpS up-regulated,PFOS down-regulated,PFHpS down-regulated	3	opposite	0
+PFOA down-regulated,PFOS down-regulated,PFHpS down-regulated	3	down	123

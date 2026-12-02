@@ -6,16 +6,16 @@ library(clusterProfiler)
 library(ggplot2)
 
 # Draw bar chart for KEGG ora results
-plot.kegg = function(ora, chemical, variable, out.dir) {
+plot.kegg = function(ora, chemical, variable) {
     
     if (nrow(ora) == 0) {
         return()
     }
 
     # output
-    barchart.png = sprintf("%s/KEGG_barchart_%s_%s.png", out.dir, chemical, variable)
-    if (! dir.exists(out.dir)) {
-        dir.create(out.dir, recursive = TRUE)
+    barchart.png = sprintf("%s/KEGG_barchart_%s_%s.png", BARCHART.DIR, chemical, variable)
+    if (! dir.exists(BARCHART.DIR)) {
+        dir.create(BARCHART.DIR, recursive = TRUE)
     }
 
     h = 1 + (1 * nrow(ora))

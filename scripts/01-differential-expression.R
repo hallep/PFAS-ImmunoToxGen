@@ -10,18 +10,20 @@ library(GEOquery)
 # Project Directory
 library(this.path)
 script.dir = this.dir()
-proj.dir = dirname(script.dir)
 
 # Helper Functions
+source(paste(script.dir, "utils", "constants.R", sep = "/"))
+source(paste(script.dir, "utils", "paths.R", sep = "/"))
 source(paste(script.dir, "utils", "format.R", sep = "/"))
-source(paste(script.dir, "utils", "primary", "dge.R", sep = "/"))
-source(paste(script.dir, "utils", "primary", "results.R", sep = "/"))
-source(paste(script.dir, "utils", "primary", "significant.R", sep = "/"))
+
+source(paste(script.dir, "utils", "analyze", "dge.R", sep = "/"))
+source(paste(script.dir, "utils", "process", "results.R", sep = "/"))
+source(paste(script.dir, "utils", "process", "significant.R", sep = "/"))
 
 # ===== Download Data ===== #
 
 # Metadata
-meta.file = paste(proj.dir, "dataset/GSE313992_series_matrix.txt.gz", sep = "/")
+meta.file = paste(DATA.DIR, "GSE313992_series_matrix.txt.gz", sep = "/")
 geo = getGEO(filename = meta.file)
 series = pData(geo)
 
@@ -46,12 +48,12 @@ meta.all$chem = factor(meta.all$chem)
 rownames(meta.all) = meta.all$library
 
 # Read counts
-cnts.file = paste(proj.dir, "dataset/GSE313992_count_matrix.txt.gz", sep = "/")
+cnts.file = paste(DATA.DIR, "GSE313992_count_matrix.txt.gz", sep = "/")
 cts.all = read.table(cnts.file, header = TRUE, row.names = 1)
 
 # ===== Analyze ===== #
 
 for (chem in CHEMICALS) {
-    run.dge(cts.all, meta.all, proj.dir, chemical = chem, continuous = TRUE)
-    run.dge(cts.all, meta.all, proj.dir, chemical = chem, continuous = FALSE)
+    run.dge(cts.all, meta.all, chemical = chem, continuous = TRUE)
+    run.dge(cts.all, meta.all, chemical = chem, continuous = FALSE)
 }

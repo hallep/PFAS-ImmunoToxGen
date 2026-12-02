@@ -1,27 +1,20 @@
 ##################################################
 # Identify most differentially-expressed genes
+#  * Table S1: Top DEGs by dose
+#  * Table S3: Top gradient-based DEGs
 ##################################################
 
 # Project Directory
 library(this.path)
 script.dir = this.dir()
-proj.dir = dirname(script.dir)
-
-deg.dir = paste(proj.dir, "analysis", "degs", sep = "/")
-
-# output directory
-summary.dir = paste(proj.dir, "analysis", "summarize", sep = "/")
-if (!dir.exists(summary.dir)) {
-    dir.create(summary.dir)
-}
 
 # Helper Functions
+source(paste(script.dir, "utils", "constants.R", sep = "/"))
+source(paste(script.dir, "utils", "paths.R", sep = "/"))
 source(paste(script.dir, "utils", "format.R", sep = "/"))
-source(paste(script.dir, "utils", "primary", "significant.R", sep = "/"))
+source(paste(script.dir, "utils", "process", "significant.R", sep = "/"))
 
 ntop = 5
-alpha = 0.05
-fc.thresh = 1.5
 
 df = data.frame(
     chemical = rep(CHEMICALS, each = ntop),
@@ -52,7 +45,7 @@ for (chem in CHEMICALS) {
     for (i in 1:length(vars)) {
 
         # load data
-        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", deg.dir, chem, vars[i])
+        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", DEG.DIR, chem, vars[i])
         degs = read.table(deg.tsv, sep = "\t", header = TRUE)
 
         # up-regulated
@@ -65,9 +58,15 @@ for (chem in CHEMICALS) {
     }
 }
 
-# save
-top.tsv = paste(summary.dir, "top_degs.tsv", sep = "/")
-write.table(df, file = top.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
+# Table S1
+dose.tsv = paste(SUMMARY.DIR, "tableS1_top_degs_doses.tsv", sep = "/")
+write.table(df[, c(1:8)], file = dose.tsv, sep = "\t", quote = FALSE, row.names = FALSE)
+cat(sprintf("\nTop Dose DEGs (tsv): %s\n", dose.tsv))
 
-cat(sprintf("\nTop DEGs (tsv): %s\n", top.tsv))
-print(df)
+# Table S3
+grad.tsv = paste(SUMMARY.DIR, "tableS3_top_degs_gradients.tsv", sep = "/")
+write.table(df[, c(1, 9:14)], file = grad.tsv, sep = "\t", quote = FALSE, row.names = FALSE)
+cat(sprintf("\nTop Gradient DEGs (tsv): %s\n", grad.tsv))
+
+
+

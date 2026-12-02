@@ -23,6 +23,7 @@ chem.name = function(chemical = "") {
     return(sprintf("%s (%s)", full.name, chemical))
 }
 
+# Doses
 concentrations = function(chemical) {
     return(switch(
         chemical,
@@ -34,26 +35,47 @@ concentrations = function(chemical) {
 
 }
 
-variable.desc = function(chemical = "", variable = "") {
+metric.desc = function(variable) {
+    return(switch(
+        variable,
+        low = "Low Dose Concentration",
+        medium = "Medium Dose Concentration",
+        high = "High Dose Concentration",
+        conc = "Concentration-Dependent Expression",
+        time = "Exposure Duration-Dependent Expression",
+        conc.time = "Dose x Exposure Duration"
+    ))
+}
+
+variable.desc = function(chemical = "", variable = "", details = TRUE) {
     if ((chemical == "") | (variable == "")) {
         return("")
     }
 
     vsplit = strsplit(variable, "_")[[1]]
 
+    # Continuous
+    if (length(vsplit) == 1) {
+        return(metric.desc(variable))
+    }
+
     # variable
+    doses = concentrations(chemical)
     metric = switch(
         vsplit[1],
-        conc = "Concentration",
-        time = "Exposure Duration",
-        conc.time = "Concentration & Duration"
+        conc = case_when(
+            as.numeric(vsplit[2]) == doses["low"] ~ metric.desc("low"),
+            as.numeric(vsplit[2]) == doses["medium"] ~ metric.desc("medium"),
+            as.numeric(vsplit[2]) == doses["high"] ~ metric.desc("high")
+        ),
+        time = "Exposure Duration"
     )
 
     # variable levels
     levels = switch(
         vsplit[1],
         time = c(24, 48, 72),
-        conc = concentrations(chemical)
+        conc = doses
     )
 
     # variable level units
@@ -63,18 +85,16 @@ variable.desc = function(chemical = "", variable = "") {
         conc = "uM"
     )
 
-    # Interaction
-    if (variable == "conc.time") {
-        return(metric)
-    }
-    
-    # Continuous
-    if (length(vsplit) == 1) {
-        levels.list = paste(paste(levels, units, sep = " "), collapse = ", ")
-        return(sprintf("%s: %s", metric, levels.list))
+    # Discrete factors
+    if (length(vsplit) == 4) {
+        if (details) {
+            return(sprintf("%s: %s %s vs. %s %s", metric, vsplit[2], units, vsplit[4], units))
+        } else {
+            return(metric)
+        }
     }
 
-    # Combined groups
+    # Discrete interactions
     if (vsplit[1] == "condition") {
 
         dose.1 = str_extract(vsplit[2], "(?<=dose)[0-9]+(?=time)")
@@ -97,10 +117,6 @@ variable.desc = function(chemical = "", variable = "") {
         return(sprintf("%s uM (%s hr) vs. %s uM (%s hr)", dose.1, time.1, dose.2, time.2))
     }
 
-    # Discrete factors
-    if (length(vsplit) == 4) {
-        return(sprintf("%s: %s %s vs. %s %s", metric, vsplit[2], units, vsplit[4], units))
-    }
-
     return("")
 }
+

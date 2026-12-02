@@ -3,29 +3,26 @@
 ##################################################
 
 library(dplyr)
-library(ggplot2)
+library(grid)
 library(scales)
+library(ggplot2)
 library(ggVennDiagram)
 
 # Draw Venn diagram
-draw.venn = function(variable, title, data.dir, out.dir, color.low, color.high, value.low = NA, value.high = NA) {
+draw.venn = function(variable, colors, value.low = NA, value.high = NA) {
     
     # data
     deg.list = list()
     for (chem in CHEMICALS) {
         
-        # Discrete
-        if (variable == "dose") {
-            doses = concentrations(chem)
-            v = sprintf("conc_%s_vs_%s", doses["medium"], doses["control"])
-        } 
-        
-        # Continuous
-        else {
+        doses = concentrations(chem)
+        if (variable %in% c("low", "medium", "high")) {
+            v = sprintf("conc_%s_vs_%s", doses[variable], doses["control"])
+        } else {
             v = variable
         }
 
-        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", data.dir, chem, v)
+        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", DEG.DIR, chem, v)
         degs = read.table(deg.tsv, sep = "\t", header = TRUE)
 
         if (nrow(degs) > 0) {
@@ -35,20 +32,23 @@ draw.venn = function(variable, title, data.dir, out.dir, color.low, color.high, 
 
     nc = length(deg.list)
 
-    # png
-    venn.png = sprintf("%s/venn_diagram_%s.png", out.dir, variable)
-    png(venn.png, width = 8, height = 7.5, units = "in", res = 1024)
+    # output
+    venn.png = sprintf("%s/venn_diagram_%s.png", VENN.DIR, variable)
+    if (! dir.exists(VENN.DIR)) {
+        dir.create(VENN.DIR, recursive = TRUE)
+    }
 
     # plot
+    png(venn.png, width = 8, height = 7.5, units = "in", res = 1024)
+
     ggvd = ggVennDiagram(
         deg.list,
         set_size = 18 / ggplot2::.pt,
         label_size = 15 / ggplot2::.pt,
-        label_percent_digit = 1,
-    ) + scale_fill_gradient(
+        label_alpha = 0
+    ) + scale_fill_gradientn(
         name = "Gene Count",
-        low = color.low,
-        high = color.high,
+        colors = colors,
         labels = label_comma(),
         limits = c(value.low, value.high),
     ) + theme(
@@ -57,7 +57,7 @@ draw.venn = function(variable, title, data.dir, out.dir, color.low, color.high, 
         legend.title = element_text(size = 16, color = "black", margin = margin(b = 9)),
         legend.text = element_text(size = 13, color = "black"),
         plot.margin = margin(20, 20, 20, 20),
-    ) + labs(title = title) + coord_equal(clip = "off")
+    ) + labs(title = metric.desc(variable)) + coord_equal(clip = "off")
 
     # adjust labels
     b = ggplot_build(ggvd)

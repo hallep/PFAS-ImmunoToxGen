@@ -9,16 +9,16 @@ library(ggplot2)
 library(enrichplot)
 
 # Draw dot plot for GO GSE analysis results
-plot.go = function(gse, chemical, variable, out.dir) {
+plot.go = function(gse, chemical, variable) {
 
     if (nrow(gse) == 0) {
         return()
     }
 
     # output
-    dotplot.png = sprintf("%s/gseGO_dotplot_%s_%s.png", out.dir, chemical, variable)
-    if (! dir.exists(out.dir)) {
-        dir.create(out.dir, recursive = TRUE)
+    dotplot.png = sprintf("%s/gseGO_dotplot_%s_%s.png", DOTPLOT.DIR, chemical, variable)
+    if (! dir.exists(DOTPLOT.DIR)) {
+        dir.create(DOTPLOT.DIR, recursive = TRUE)
     }
 
     # split by ontology
@@ -32,7 +32,7 @@ plot.go = function(gse, chemical, variable, out.dir) {
 
     # figure width
     nc = gse.sub@result |> dplyr::count(sign)
-    w = 4 + (3 * nrow(nc))
+    w = 4 + (2 * nrow(nc))
 
     # figure height
     nr = gse.sub@result |> 
@@ -41,16 +41,37 @@ plot.go = function(gse, chemical, variable, out.dir) {
         summarize(nsum = sum(n))
     h = 1.5 + (0.35 * sum(nr$nsum))
 
+    if ((chemical == "PFHpS") & (variable == "conc_700_vs_0")) {
+        h = 12
+        fs = 8.5
+        wrap = 50
+    } else {
+        fs = 11
+        wrap = 40
+    }
+
     # sub-ontology labels
     ns = nr$nsum
     names(ns) = nr$ONTOLOGY
 
     gse.sub@result = gse.sub@result |> 
-        mutate(ontology = recode_values(
+        mutate(ontology = replace_values(
             ONTOLOGY,
-            "BP" ~ ifelse(!is.na(ns["BP"]) & ns["BP"] > 3, "Biological Process", "BP"),
-            "MF" ~ ifelse(!is.na(ns["MF"]) & ns["MF"] > 3, "Molecular Function", "MF"),
-            "CC" ~ ifelse(!is.na(ns["CC"]) & ns["CC"] > 3, "Cellular Component", "CC")
+            "BP" ~ case_when(
+                is.na(ns["BP"]) ~ "BP",
+                (nrow(nr) == 1) | (ns["BP"] > 5) ~ "Biological Process",
+                (nrow(nr) == 2) | (ns["BP"] > 3) ~ "Bio. Process"
+            ),
+            "MF" ~ case_when(
+                is.na(ns["MF"]) ~ "MF",
+                (nrow(nr) == 1) | (ns["MF"] > 5) ~ "Molecular Function",
+                (nrow(nr) == 2) | (ns["MF"] > 3) ~ "Mol. Func."
+            ),
+            "CC" ~ case_when(
+                is.na(ns["CC"]) ~ "CC",
+                (nrow(nr) == 1) | (ns["CC"] > 5) ~ "Cellular Component",
+                (nrow(nr) == 2) | (ns["CC"] > 3) ~ "Cell. Comp."
+            ),          
         ))
     
     # draw dotplot
@@ -62,7 +83,7 @@ plot.go = function(gse, chemical, variable, out.dir) {
         color = "p.adjust",
         showCategory = nrow(gse.sub@result),
         font.size = 8,
-        label_format = 40
+        label_format = wrap
     ) + facet_grid(
         ontology ~ sign, 
         scales = "free_y",
@@ -72,7 +93,7 @@ plot.go = function(gse, chemical, variable, out.dir) {
         plot.subtitle = element_text(size = 13, face = "italic", color = "black", margin = margin(b = 12)),
         axis.title.x = element_text(size = 11, color = "black"),
         axis.text.x = element_text(size = 10, color = "#333333"),
-        axis.text.y = element_text(size = 11, color = "black"),
+        axis.text.y = element_text(size = fs, color = "black"),
         legend.title = element_text(size = 12, color = "black"),
         legend.text = element_text(size = 10, color = "black"),        
         strip.text.x.top = element_text(size = 12, color = "black", face = "bold", margin = margin(b = 4.5)),

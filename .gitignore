@@ -1,7 +1,8 @@
 dataset/
 
-tmp.*
-test.*
-
 presentation/
 presentation-figures.R
+supplementary-tables.R
+
+tmp.*
+test.*

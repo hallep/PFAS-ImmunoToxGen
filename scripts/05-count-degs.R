@@ -7,65 +7,28 @@
 # Project Directory
 library(this.path)
 script.dir = this.dir()
-proj.dir = dirname(script.dir)
-
-deg.dir = paste(proj.dir, "analysis", "degs", sep = "/")
 
 # output directory
-summary.dir = paste(proj.dir, "analysis", "summarize", sep = "/")
-if (!dir.exists(summary.dir)) {
-    dir.create(summary.dir)
+if (!dir.exists(SUMMARY.DIR)) {
+    dir.create(SUMMARY.DIR, recursive = TRUE)
 }
 
 # Helper Functions
+source(paste(script.dir, "utils", "constants.R", sep = "/"))
+source(paste(script.dir, "utils", "paths.R", sep = "/"))
 source(paste(script.dir, "utils", "format.R", sep = "/"))
-source(paste(script.dir, "utils", "primary", "significant.R", sep = "/"))
+source(paste(script.dir, "utils", "process", "significant.R", sep = "/"))
 
-# ===== Table 2 ===== #
+# ===== Run ===== #
 
-t2 = data.frame(
+df = data.frame(
     chemical = CHEMICALS,
     low.up = character(3),
-    low.down = character(3),    
+    low.down = character(3),
     medium.up = character(3),
     medium.down = character(3),
     high.up = character(3),
-    high.down = character(3),    
-    row.names = CHEMICALS
-)
-
-for (chem in CHEMICALS) {
-    doses = concentrations(chem)
-    vars = sprintf("conc_%s_vs_%s", doses[names(doses) != "control"], doses["control"])
-    cols = c("low", "medium", "high", "dose", "time", "dose.time")
-
-    for (i in 1:length(vars)) {
-
-        # get data
-        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", deg.dir, chem, vars[i])
-        degs = read.table(deg.tsv, sep = "\t", header = TRUE)
-
-        # up-regulated
-        up.reg = get.top(degs = degs, up.reg = TRUE)
-        t2[chem, sprintf("%s.up", cols[i])] = length(up.reg)
-
-        # down-regulated
-        down.reg = get.top(degs = degs, up.reg = FALSE)
-        t2[chem, sprintf("%s.down", cols[i])] = length(down.reg)
-    }
-}
-
-# save
-t2.tsv = paste(summary.dir, "table2.tsv", sep = "/")
-write.table(t2, file = t2.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
-cat(sprintf("\nTable 2: %s\n", t2.tsv))
-
-print(t2)
-
-# ===== Table 3 ===== #
-
-t3 = data.frame(
-    chemical = CHEMICALS,
+    high.down = character(3),
     dose.up = character(3),
     dose.down = character(3),
     time.up = character(3),
@@ -76,29 +39,35 @@ t3 = data.frame(
 )
 
 for (chem in CHEMICALS) {
-    vars = c("conc", "time", "conc.time")
-    cols = c("dose", "time", "dose.time")
+    doses = concentrations(chem)
+    vars = c(sprintf("conc_%s_vs_%s", doses[names(doses) != "control"], doses["control"]),
+             "conc", "time", "conc.time")
+    cols = c("low", "medium", "high", "dose", "time", "dose.time")
 
     for (i in 1:length(vars)) {
 
         # get data
-        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", deg.dir, chem, vars[i])
+        deg.tsv = sprintf("%s/diff_expressed_genes_%s_%s.tsv", DEG.DIR, chem, vars[i])
         degs = read.table(deg.tsv, sep = "\t", header = TRUE)
 
         # up-regulated
         up.reg = get.top(degs = degs, up.reg = TRUE)
-        t3[chem, paste(cols[i], "up", sep = ".")] = length(up.reg)
+        df[chem, sprintf("%s.up", cols[i])] = length(up.reg)
 
         # down-regulated
         down.reg = get.top(degs = degs, up.reg = FALSE)
-        t3[chem, paste(cols[i], "down", sep = ".")] = length(down.reg)
+        df[chem, sprintf("%s.down", cols[i])] = length(down.reg)
     }
 }
 
-# save
-t3.tsv = paste(summary.dir, "table3.tsv", sep = "/")
-write.table(t3, file = t3.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
+# Table 2
+t2.tsv = paste(SUMMARY.DIR, "table2_nDEGs_doses.tsv", sep = "/")
+write.table(df[, 1:7], file = t2.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
+cat(sprintf("\nTable 2: %s\n", t2.tsv))
+
+# Table 3
+t3.tsv = paste(SUMMARY.DIR, "table3_nDEGs_gradient.tsv", sep = "/")
+write.table(df[, c(1, 8:13)], file = t3.tsv, quote = FALSE, sep = "\t", row.names = FALSE)
 cat(sprintf("\nTable 3: %s\n", t3.tsv))
 
-print(t3)
-
+print(df)
